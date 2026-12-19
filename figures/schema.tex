@@ -1,0 +1,17 @@
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[node distance=1.6cm,
+  boite/.style={draw,rounded corners=3pt,minimum width=2.4cm,
+                minimum height=0.9cm,align=center,font=\small},
+  fleche/.style={-{Stealth[length=2.5mm]},thick}]
+  \node[boite] (src) {Sources\\\texttt{.tex}};
+  \node[boite,right=of src] (cmp) {\texttt{latexmk}};
+  \node[boite,right=of cmp] (pdf) {PDF};
+  \node[boite,below=of src] (git) {D\'ep\^ot Git};
+  \draw[fleche] (src) -- (cmp);
+  \draw[fleche] (cmp) -- (pdf);
+  \draw[fleche] (src) -- (git);
+\end{tikzpicture}
+\caption{Cha\^ine de production du rapport}
+\label{fig:chaine}
+\end{figure}
