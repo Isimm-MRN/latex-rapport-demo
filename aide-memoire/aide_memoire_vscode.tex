@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\cmd}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\touche}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\qq}{\texttt{\char63\char63}}
+
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{gray!50},
+        backgroundcolor=\color{gray!8},breaklines=true,showstringspaces=false,
+        columns=fullflexible,aboveskip=0.7em,belowskip=0.5em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Aide-mémoire VS Code}
+\fancyhead[R]{\small LaTeX et Git}
+\fancyfoot[C]{\thepage}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{Aide-mémoire VS Code}\\[0.3em]
+\large Édition LaTeX et Git : instructions de base}
+\author{Projet \texttt{latex-rapport-demo}}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\bigskip
+
+\section{Ouvrir le projet}
+\begin{lstlisting}[language=bash]
+code ~/projets/latex-rapport-demo
+\end{lstlisting}
+Ouvrir toujours le \emph{dossier}, pas un seul fichier : c'est ce qui active le
+panneau Git et les réglages du projet.
+
+\section{Raccourcis essentiels}
+\begin{table}[ht]
+\centering
+\caption{Raccourcis clavier de VS Code}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xl}
+\toprule
+\textbf{Action} & \textbf{Raccourci} \\
+\midrule
+Palette de commandes & \touche{Ctrl+Shift+P} \\
+Explorateur de fichiers & \touche{Ctrl+Shift+E} \\
+Contrôle de code source (Git) & \touche{Ctrl+Shift+G} \\
+Extensions & \touche{Ctrl+Shift+X} \\
+Terminal intégré & \touche{Ctrl+ù} \\
+Erreurs (onglet \emph{Problems}) & \touche{Ctrl+Shift+M} \\
+Réglages & \touche{Ctrl+,} \\
+Enregistrer (lance la compilation LaTeX) & \touche{Ctrl+S} \\
+Aperçu du PDF & \touche{Ctrl+Alt+V} \\
+Compiler manuellement & \touche{Ctrl+Alt+B} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Éditer et compiler du LaTeX}
+\begin{enumerate}
+  \item Ouvrir un fichier \cmd{.tex}, le modifier, puis \touche{Ctrl+S} : la compilation se lance seule.
+  \item Barre d'état en bas : icône tournante pendant la compilation, puis coche verte (succès) ou croix rouge (échec).
+  \item \touche{Ctrl+Alt+V} affiche le PDF dans un onglet voisin.
+  \item \touche{Ctrl+clic} dans le PDF ramène à la ligne du source (SyncTeX).
+  \item En cas d'erreur : \touche{Ctrl+Shift+M}, puis \emph{Output}, menu \emph{LaTeX Compiler}, pour le journal complet.
+\end{enumerate}
+
+\section{Git dans l'interface}
+\begin{table}[ht]
+\centering
+\caption{Actions Git du panneau de contrôle de code source}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}lX}
+\toprule
+\textbf{Action} & \textbf{Comment} \\
+\midrule
+Voir les modifications & \touche{Ctrl+Shift+G}, liste \emph{Changes} \\
+Ajouter à l'index & bouton \textbf{+} à côté du fichier (ou de \emph{Changes} pour tout) \\
+Valider & écrire le message, puis \touche{Ctrl+Entrée} \\
+Envoyer sur GitHub & \emph{Sync Changes} ou \emph{Publish Branch} \\
+Envoyer les étiquettes & palette, puis \emph{Git: Push Tags} \\
+Annuler une modification non validée & clic droit, \emph{Discard Changes} (irréversible) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lettres affichées dans la liste : \textbf{M} modifié, \textbf{U} non suivi,
+\textbf{A} ajouté à l'index, \textbf{D} supprimé.
+
+\section{Les mêmes actions dans le terminal intégré}
+\begin{lstlisting}[language=bash]
+git status --short                      # que s'est-il passe ?
+git add FICHIER                         # preparer
+git commit -m "type: message"           # valider
+git push                                # envoyer
+git --no-pager log --oneline --decorate # historique
+git ls-files                            # fichiers suivis
+\end{lstlisting}
+
+Types de messages de commit :
+\begin{itemize}
+  \item \cmd{chore:} maintenance ;
+  \item \cmd{build:} configuration ;
+  \item \cmd{docs:} documentation, rapport ;
+  \item \cmd{feat:} fonction nouvelle ;
+  \item \cmd{fix:} correction ;
+  \item \cmd{ci:} automatisation.
+\end{itemize}
+
+\section{Compiler sans VS Code}
+\begin{lstlisting}[language=bash]
+latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+\end{lstlisting}
+
+Vérifier le résultat :
+\begin{lstlisting}[language=bash]
+pdfinfo build/main.pdf | grep Pages
+pdftotext build/main.pdf - | grep -c '??'   # 0 attendu
+\end{lstlisting}
+Un compte de \texttt{0} signifie qu'aucune référence croisée n'est restée
+non résolue (\qq{} dans le PDF).
+
+\section{Vérifier que GitHub est à jour}
+\begin{lstlisting}[language=bash]
+git ls-remote --heads origin
+git --no-pager log -1 --format="%H"
+\end{lstlisting}
+Deux empreintes \textbf{identiques} signifient que GitHub possède votre dernier commit.
+
+\section{Règles à retenir}
+\begin{enumerate}
+  \item Un commit ne prouve pas que le document compile : la preuve, c'est la sortie de la compilation.
+  \item \cmd{git push} répond \cmd{Everything up-to-date} s'il n'y a rien de \emph{validé} à envoyer : seul \cmd{git status --short} montre les modifications en attente.
+  \item Ne versionner que les sources (\cmd{.tex}, \cmd{.bib}, \cmd{README.md}). \cmd{build/} et \cmd{*.pdf} sont ignorés.
+  \item Ne jamais utiliser \cmd{--force} sans avoir lu le contenu du dépôt distant.
+  \item Ne jamais saisir de mot de passe dans le terminal : si \cmd{Username for 'https://github.com'} apparaît, \touche{Ctrl+C}.
+  \item Devant une erreur, copier la sortie complète avant de modifier quoi que ce soit.
+\end{enumerate}
+
+\section{Dépannage rapide}
+\begin{table}[ht]
+\centering
+\caption{Symptômes fréquents et remèdes}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}X}
+\toprule
+\textbf{Symptôme} & \textbf{Remède} \\
+\midrule
+Aperçu PDF vide & Erreur de compilation : \touche{Ctrl+Shift+M} \\
+\qq{} dans le PDF & Compiler une seconde fois (références croisées) \\
+\cmd{Unknown option 'french'} & \cmd{sudo apt install -y texlive-lang-french} \\
+Panneau Git vide & Un fichier a été ouvert à la place du dossier \\
+\cmd{Repository not found} & Dépôt non créé, faute dans l'URL, ou dépôt privé non authentifié \\
+\cmd{rejected ... fetch first} & Le dépôt distant n'est pas vide : ne pas forcer, le lire d'abord \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{État d'avancement du projet}
+\begin{itemize}
+  \item Dépôt publié sur GitHub : l'empreinte distante est identique à l'empreinte locale (\cmd{cc5cb81}).
+  \item Figure TikZ : fichiers écrits, mais \emph{pas encore prouvés ni validés} (compilation, commit et push restent à faire).
+  \item Prochaine étape : la bibliographie BibTeX.
+\end{itemize}
+
+\end{document}
