@@ -4,12 +4,19 @@
 \usepackage{lmodern}
 \usepackage[french]{babel}
 \usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
 
-\title{Rapport de d\'emonstration}
+\title{Rapport de d\'emonstration LaTeX}
 \author{Auteur}
 \date{\today}
 
 \begin{document}
 \maketitle
-Bonjour, ceci est un document minimal.
+\tableofcontents
+
+\input{sections/01_introduction}
+\input{sections/02_methode}
+\input{sections/03_conclusion}
+
 \end{document}
