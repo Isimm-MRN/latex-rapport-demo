@@ -2,6 +2,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding=T1,family=tt*}
 \usepackage[french]{babel}
 \usepackage[margin=2.3cm]{geometry}
 \usepackage{booktabs}
@@ -28,8 +30,8 @@
 \setlist{itemsep=2pt,topsep=4pt}
 \renewcommand{\arraystretch}{1.15}
 
-\title{\textbf{Aide-mémoire TeXstudio2}\\[0.3em]
-	\large Édition LaTeX et Git : instructions de base}
+\title{\textbf{Aide-mémoire TeXstudio et Git}\\[0.3em]
+	\large Édition LaTeX avec TeXstudio, versionnement avec Git :\\instructions de base}
 \author{Projet \texttt{latex-rapport-demo}}
 \date{\today}
 
@@ -38,138 +40,167 @@
 	\tableofcontents
 	\bigskip
 	
-	\section{Ouvrir le projet}
-	\begin{lstlisting}[language=bash]
-		code ~/projets/latex-rapport-demo
-	\end{lstlisting}
-	Ouvrir toujours le \emph{dossier}, pas un seul fichier : c'est ce qui active le
-	panneau Git et les réglages du projet.
-	
-	\section{Raccourcis essentiels}
-	\begin{table}[ht]
-		\centering
-		\caption{Raccourcis clavier de VS Code}
-		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xl}
-			\toprule
-			\textbf{Action} & \textbf{Raccourci} \\
-			\midrule
-			Palette de commandes & \touche{Ctrl+Shift+P} \\
-			Explorateur de fichiers & \touche{Ctrl+Shift+E} \\
-			Contrôle de code source (Git) & \touche{Ctrl+Shift+G} \\
-			Extensions & \touche{Ctrl+Shift+X} \\
-			Terminal intégré & \touche{Ctrl+ù} \\
-			Erreurs (onglet \emph{Problems}) & \touche{Ctrl+Shift+M} \\
-			Réglages & \touche{Ctrl+,} \\
-			Enregistrer (lance la compilation LaTeX) & \touche{Ctrl+S} \\
-			Aperçu du PDF & \touche{Ctrl+Alt+V} \\
-			Compiler manuellement & \touche{Ctrl+Alt+B} \\
-			\bottomrule
-		\end{tabularx}
-	\end{table}
-	
-	\section{Éditer et compiler du LaTeX}
-	\begin{enumerate}
-		\item Ouvrir un fichier \cmd{.tex}, le modifier, puis \touche{Ctrl+S} : la compilation se lance seule.
-		\item Barre d'état en bas : icône tournante pendant la compilation, puis coche verte (succès) ou croix rouge (échec).
-		\item \touche{Ctrl+Alt+V} affiche le PDF dans un onglet voisin.
-		\item \touche{Ctrl+clic} dans le PDF ramène à la ligne du source (SyncTeX).
-		\item En cas d'erreur : \touche{Ctrl+Shift+M}, puis \emph{Output}, menu \emph{LaTeX Compiler}, pour le journal complet.
-	\end{enumerate}
-	
-	\section{Git dans l'interface}
-	\begin{table}[ht]
-		\centering
-		\caption{Actions Git du panneau de contrôle de code source}
-		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}lX}
-			\toprule
-			\textbf{Action} & \textbf{Comment} \\
-			\midrule
-			Voir les modifications & \touche{Ctrl+Shift+G}, liste \emph{Changes} \\
-			Ajouter à l'index & bouton \textbf{+} à côté du fichier (ou de \emph{Changes} pour tout) \\
-			Valider & écrire le message, puis \touche{Ctrl+Entrée} \\
-			Envoyer sur GitHub & \emph{Sync Changes} ou \emph{Publish Branch} \\
-			Envoyer les étiquettes & palette, puis \emph{Git: Push Tags} \\
-			Annuler une modification non validée & clic droit, \emph{Discard Changes} (irréversible) \\
-			\bottomrule
-		\end{tabularx}
-	\end{table}
-	
-	Lettres affichées dans la liste : \textbf{M} modifié, \textbf{U} non suivi,
-	\textbf{A} ajouté à l'index, \textbf{D} supprimé.
-	
-	\section{Les mêmes actions dans le terminal intégré}
-	\begin{lstlisting}[language=bash]
-		git status --short                      # que s'est-il passe ?
-		git add FICHIER                         # preparer
-		git commit -m "type: message"           # valider
-		git push                                # envoyer
-		git --no-pager log --oneline --decorate # historique
-		git ls-files                            # fichiers suivis
-	\end{lstlisting}
-	
-	Types de messages de commit :
+	\section{Principe : deux outils, deux rôles}
 	\begin{itemize}
-		\item \cmd{chore:} maintenance ;
-		\item \cmd{build:} configuration ;
-		\item \cmd{docs:} documentation, rapport ;
-		\item \cmd{feat:} fonction nouvelle ;
-		\item \cmd{fix:} correction ;
-		\item \cmd{ci:} automatisation.
+		\item \textbf{TeXstudio} édite et compile les fichiers LaTeX et affiche le PDF.
+		\item \textbf{Git} versionne les sources et les envoie sur GitHub. Il s'utilise dans un \emph{terminal}, à côté de TeXstudio.
 	\end{itemize}
+	TeXstudio ne remplace pas Git : il ne propose pas de panneau d'historique,
+	d'index ni de publication sur GitHub. Les commandes Git se tapent donc dans
+	un terminal ouvert dans le dossier du projet.
 	
-	\section{Compiler sans VS Code}
+	\section{Ouvrir le projet dans TeXstudio}
 	\begin{lstlisting}[language=bash]
-		latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
+		texstudio ~/projets/latex-rapport-demo/main.tex &
 	\end{lstlisting}
+	Ou : menu \emph{Fichier} (\emph{File}), \emph{Ouvrir}, puis choisir \cmd{main.tex}.
 	
-	Vérifier le résultat :
-	\begin{lstlisting}[language=bash]
-		pdfinfo build/main.pdf | grep Pages
-		pdftotext build/main.pdf - | grep -c '??'   # 0 attendu
-	\end{lstlisting}
-	Un compte de \texttt{0} signifie qu'aucune référence croisée n'est restée
-	non résolue (\qq{} dans le PDF).
-	
-	\section{Vérifier que GitHub est à jour}
-	\begin{lstlisting}[language=bash]
-		git ls-remote --heads origin
-		git --no-pager log -1 --format="%H"
-	\end{lstlisting}
-	Deux empreintes \textbf{identiques} signifient que GitHub possède votre dernier commit.
-	
-	\section{Règles à retenir}
-	\begin{enumerate}
-		\item Un commit ne prouve pas que le document compile : la preuve, c'est la sortie de la compilation.
-		\item \cmd{git push} répond \cmd{Everything up-to-date} s'il n'y a rien de \emph{validé} à envoyer : seul \cmd{git status --short} montre les modifications en attente.
-		\item Ne versionner que les sources (\cmd{.tex}, \cmd{.bib}, \cmd{README.md}). \cmd{build/} et \cmd{*.pdf} sont ignorés.
-		\item Ne jamais utiliser \cmd{--force} sans avoir lu le contenu du dépôt distant.
-		\item Ne jamais saisir de mot de passe dans le terminal : si \cmd{Username for 'https://github.com'} apparaît, \touche{Ctrl+C}.
-		\item Devant une erreur, copier la sortie complète avant de modifier quoi que ce soit.
-	\end{enumerate}
-	
-	\section{Dépannage rapide}
-	\begin{table}[ht]
-		\centering
-		\caption{Symptômes fréquents et remèdes}
-		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}X}
-			\toprule
-			\textbf{Symptôme} & \textbf{Remède} \\
-			\midrule
-			Aperçu PDF vide & Erreur de compilation : \touche{Ctrl+Shift+M} \\
-			\qq{} dans le PDF & Compiler une seconde fois (références croisées) \\
-			\cmd{Unknown option 'french'} & \cmd{sudo apt install -y texlive-lang-french} \\
-			Panneau Git vide & Un fichier a été ouvert à la place du dossier \\
-			\cmd{Repository not found} & Dépôt non créé, faute dans l'URL, ou dépôt privé non authentifié \\
-			\cmd{rejected ... fetch first} & Le dépôt distant n'est pas vide : ne pas forcer, le lire d'abord \\
-			\bottomrule
-		\end{tabularx}
-	\end{table}
-	
-	\section{État d'avancement du projet}
-	\begin{itemize}
-		\item Dépôt publié sur GitHub : l'empreinte distante est identique à l'empreinte locale (\cmd{cc5cb81}).
-		\item Figure TikZ : fichiers écrits, mais \emph{pas encore prouvés ni validés} (compilation, commit et push restent à faire).
-		\item Prochaine étape : la bibliographie BibTeX.
-	\end{itemize}
-	
-\end{document}
+	\paragraph{Projet en plusieurs fichiers.}
+	Le rapport utilise \cmd{\input{sections/...}}. Pour compiler correctement même
+	en éditant une section, définir \cmd{main.tex} comme document maître :
+	ouvrir \cmd{main.tex}, puis menu \emph{Options}, \emph{Définir le document
+		courant comme document maître} (\emph{Define Current Document as Master
+		Document}). Sans cela, la compilation d'un fichier de \cmd{sections/}
+	échoue, car il n'a ni préambule ni \cmd{\begin{document}}.
+		
+		\section{Raccourcis essentiels de TeXstudio}
+		\begin{table}[ht]
+			\centering
+			\caption{Raccourcis par défaut (à confirmer dans le menu \emph{Outils})}
+			\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xl}
+				\toprule
+				\textbf{Action} & \textbf{Raccourci} \\
+				\midrule
+				Enregistrer & \touche{Ctrl+S} \\
+				Compiler et afficher le PDF (\emph{Build \& View}) & \touche{F5} \\
+				Compiler seulement & \touche{F6} \\
+				Afficher le PDF & \touche{F7} \\
+				Commenter la sélection & \touche{Ctrl+T} \\
+				Décommenter la sélection & \touche{Ctrl+U} \\
+				Rechercher & \touche{Ctrl+F} \\
+				Compléter une commande & \touche{Ctrl+Espace} \\
+				\bottomrule
+			\end{tabularx}
+		\end{table}
+		Les raccourcis peuvent varier selon la version et la configuration : le menu
+		\emph{Outils} (\emph{Tools}) affiche le raccourci actuel de chaque commande.
+		
+		\section{Compiler et lire les erreurs}
+		\begin{enumerate}
+			\item Enregistrer, puis \touche{F5} : la compilation se lance et le PDF s'affiche à droite.
+			\item Panneau du bas, onglet \emph{Messages} : commandes exécutées.
+			\item Onglet \emph{Fichier log} (\emph{Log File}) : erreurs et avertissements. Un double-clic sur une erreur ramène à la ligne du source.
+			\item Pour les références croisées et la bibliographie, \cmd{latexmk} fait plusieurs passes seul ; avec \cmd{pdflatex}, compiler deux fois.
+			\item Nettoyer les fichiers auxiliaires : menu \emph{Outils}, \emph{Nettoyer les fichiers auxiliaires} (\emph{Clean Auxiliary Files}).
+		\end{enumerate}
+		
+		\paragraph{Réglage conseillé.}
+		Menu \emph{Options}, \emph{Configurer TeXstudio}, rubrique \emph{Compiler}
+		(\emph{Build}) : compilateur par défaut \cmd{PDFLaTeX} ou \cmd{LatexMk},
+		bibliographie par défaut \cmd{BibTeX}.
+		
+		\paragraph{Fichiers produits à côté des sources.}
+		TeXstudio écrit par défaut \cmd{main.pdf}, \cmd{main.aux}, \cmd{main.log},
+		\cmd{main.toc}, etc. dans le dossier du projet. Le \cmd{.gitignore} du projet
+		les exclut déjà (\cmd{*.pdf}, \cmd{*.aux}, \cmd{*.log}, \cmd{*.toc}, \cmd{*.bbl},
+		\cmd{*.blg}, \cmd{*.synctex.gz}). Vérifier après une compilation :
+		\begin{lstlisting}[language=bash]
+			git status --short
+		\end{lstlisting}
+		La sortie ne doit afficher que vos sources modifiées, jamais un PDF ou un
+		fichier auxiliaire.
+		
+		\section{Git dans le terminal}
+		Ouvrir un terminal dans le dossier du projet :
+		\begin{lstlisting}[language=bash]
+			cd ~/projets/latex-rapport-demo
+		\end{lstlisting}
+		
+		\begin{lstlisting}[language=bash]
+			git status --short                      # que s'est-il passe ?
+			git diff                                # voir les modifications
+			git add FICHIER                         # preparer un fichier
+			git add .                               # tout preparer (apres git status)
+			git commit -m "type: message"           # valider
+			git push                                # envoyer sur GitHub
+			git --no-pager log --oneline --decorate # historique
+			git ls-files                            # fichiers suivis
+		\end{lstlisting}
+		
+		Lettres affichées par \cmd{git status --short} : \textbf{M} modifié,
+		\textbf{A} ajouté à l'index, \qq{} non suivi, \textbf{D} supprimé.
+		
+		Types de messages de commit :
+		\begin{itemize}
+			\item \cmd{chore:} maintenance ;
+			\item \cmd{build:} configuration ;
+			\item \cmd{docs:} documentation, rapport ;
+			\item \cmd{feat:} fonction nouvelle ;
+			\item \cmd{fix:} correction ;
+			\item \cmd{ci:} automatisation.
+		\end{itemize}
+		
+		\section{Cycle de travail quotidien}
+		\begin{enumerate}
+			\item Éditer dans TeXstudio, \touche{Ctrl+S}, \touche{F5}, relire le PDF.
+			\item Dans le terminal : \cmd{git status --short}.
+			\item Vérifier qu'aucun PDF ni fichier auxiliaire n'est listé.
+			\item \cmd{git add} des sources modifiées, puis \cmd{git commit -m "docs: ..."}.
+			\item \cmd{git push}.
+			\item Contrôler que GitHub est à jour (section suivante).
+		\end{enumerate}
+		
+		\section{Vérifier que GitHub est à jour}
+		\begin{lstlisting}[language=bash]
+			git ls-remote --heads origin
+			git --no-pager log -1 --format="%H"
+		\end{lstlisting}
+		Deux empreintes \textbf{identiques} signifient que GitHub possède votre
+		dernier commit.
+		
+		\section{Authentification GitHub hors VS Code}
+		Le terminal ouvert à côté de TeXstudio ne profite pas de la connexion GitHub
+		de VS Code. En HTTPS, GitHub refuse les mots de passe : \cmd{git push}
+		échouera avec \cmd{Password authentication is not supported} tant qu'aucune
+		authentification n'est configurée. Solution avec GitHub CLI :
+		\begin{lstlisting}[language=bash]
+			sudo apt install -y gh
+			gh auth login
+			gh auth setup-git
+			gh auth status
+		\end{lstlisting}
+		Choisir \emph{GitHub.com}, le protocole \emph{HTTPS}, puis la connexion par
+		navigateur. Ne jamais saisir de mot de passe dans le terminal : si
+		\cmd{Username for 'https://github.com'} apparaît, interrompre avec
+		\touche{Ctrl+C}.
+		
+		\section{Règles à retenir}
+		\begin{enumerate}
+			\item Un commit ne prouve pas que le document compile : la preuve est la compilation réussie, vérifiée dans TeXstudio.
+			\item \cmd{git push} répond \cmd{Everything up-to-date} s'il n'y a rien de \emph{validé} à envoyer : seul \cmd{git status --short} montre les modifications en attente.
+			\item Ne versionner que les sources (\cmd{.tex}, \cmd{.bib}, \cmd{README.md}).
+			\item Ne jamais utiliser \cmd{--force} sans avoir lu le contenu du dépôt distant.
+			\item Devant une erreur, copier la sortie complète avant de modifier quoi que ce soit.
+		\end{enumerate}
+		
+		\section{Dépannage rapide}
+		\begin{table}[ht]
+			\centering
+			\caption{Symptômes fréquents et remèdes}
+			\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}X}
+				\toprule
+				\textbf{Symptôme} & \textbf{Remède} \\
+				\midrule
+				Compilation d'une section en échec & Définir \cmd{main.tex} comme document maître \\
+				\qq{} dans le PDF & Compiler une seconde fois (références croisées) \\
+				Bibliographie vide ou \cmd{[?]} & Lancer BibTeX, puis recompiler deux fois \\
+				\cmd{Unknown option 'french'} & \cmd{sudo apt install -y texlive-lang-french} \\
+				PDF visible dans \cmd{git status} & Le \cmd{.gitignore} est incomplet : ajouter \cmd{*.pdf} \\
+				\cmd{Password authentication is not supported} & Section \emph{Authentification GitHub} \\
+				\cmd{Repository not found} & Dépôt non créé, faute dans l'URL, ou dépôt privé non authentifié \\
+				\cmd{rejected ... fetch first} & Le dépôt distant n'est pas vide : ne pas forcer, le lire d'abord \\
+				\bottomrule
+			\end{tabularx}
+		\end{table}
+		
+	\end{document}
